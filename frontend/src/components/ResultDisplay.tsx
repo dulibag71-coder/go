@@ -3,10 +3,18 @@ import React from 'react';
 const ResultDisplay: React.FC<{ result: any }> = ({ result }) => {
     if (!result) return null;
 
-    const { metrics, coach_feedback } = result;
+    const { metrics, coach_feedback, voice_url } = result;
+    const audioRef = React.useRef<HTMLAudioElement | null>(null);
+
+    React.useEffect(() => {
+        if (voice_url && audioRef.current) {
+            audioRef.current.play().catch(e => console.error("Audio play failed", e));
+        }
+    }, [voice_url]);
 
     return (
         <div className="mt-8 space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
+            {voice_url && <audio ref={audioRef} src={voice_url} />}
             <div className="grid grid-cols-2 gap-4">
                 <div className="p-4 bg-slate-800 rounded-lg border border-slate-700 text-center">
                     <p className="text-sm text-slate-400">스윙 템포</p>

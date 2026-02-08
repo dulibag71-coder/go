@@ -1,10 +1,7 @@
-from fastapi import FastAPI, UploadFile, File, WebSocket, Depends, HTTPException
-from fastapi.middleware.cors import CORSMiddleware
-from sqlalchemy.orm import Session
-from app.db import models, database
-from app.api import auth
 from app.ai.analyzer import GolfSwingAnalyzer
 from app.ai.coach import AICoachService
+from app.ai.tts import TTSService
+from fastapi.responses import FileResponse
 import shutil
 import uuid
 import os
@@ -13,6 +10,11 @@ import os
 models.Base.metadata.create_all(bind=database.engine)
 
 app = FastAPI(title="SwingTech AI API")
+
+# Static files for audio
+from fastapi.staticfiles import StaticFiles
+os.makedirs("uploads", exist_ok=True)
+app.mount("/uploads", StaticFiles(directory="uploads"), name="uploads")
 
 # CORS
 app.add_middleware(
@@ -25,6 +27,7 @@ app.add_middleware(
 
 analyzer = GolfSwingAnalyzer()
 coach = AICoachService()
+tts = TTSService()
 
 # Include Routers
 app.include_router(auth.router, prefix="/auth", tags=["auth"])
@@ -51,6 +54,8 @@ async def analyze_swing(
     
     # 3. AI Coach Feedback
     feedback = await coach.generate_feedback(analysis_results['metrics'])
+    voice_path = await tts.generate_speech(feedback)
+    voice_url = f"http://localhost:8000/{voice_path}" if voice_path else None
     
     # 4. Save to DB
     new_video = models.SwingVideo(filename=file.filename, file_path=temp_path)
@@ -69,7 +74,8 @@ async def analyze_swing(
     return {
         "video_id": new_video.id,
         "metrics": analysis_results,
-        "coach_feedback": feedback
+        "coach_feedback": feedback,
+        "voice_url": voice_url
     }
 
 @app.websocket("/ws/live")
