@@ -12,7 +12,7 @@ const UploadSection: React.FC<{ onResult: (data: any) => void }> = ({ onResult }
         formData.append('file', file);
 
         try {
-            const response = await fetch('http://localhost:8000/analyze', {
+            const response = await fetch('/api/analyze', {
                 method: 'POST',
                 body: formData,
             });
