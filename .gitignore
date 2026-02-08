@@ -1,0 +1,19 @@
+# Backend
+__pycache__/
+*.py[cod]
+*$py.class
+.env
+*.db
+uploads/
+backend/uploads/
+
+# Frontend
+node_modules/
+.next/
+out/
+build/
+.DS_Store
+
+# Misc
+.gemini/
+*.log
