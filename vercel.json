@@ -3,7 +3,7 @@
     "rewrites": [
         {
             "source": "/api/(.*)",
-            "destination": "/backend/api/index.py"
+            "destination": "/api/index.py"
         },
         {
             "source": "/(.*)",
@@ -11,10 +11,10 @@
         }
     ],
     "functions": {
-        "backend/api/index.py": {
+        "api/index.py": {
             "runtime": "vercel-python@0.1.0",
             "memory": 1024,
-            "maxDuration": 10
+            "maxDuration": 15
         }
     }
 }
